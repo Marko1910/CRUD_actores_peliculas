@@ -1,11 +1,8 @@
 -- Esquema PostgreSQL: exm08
--- Relacion 1:N -> un actor tiene muchas peliculas
--- Conectarse a la base destino antes de ejecutar (en Render: ya estas conectado).
+-- Idempotente: se puede ejecutar varias veces sin destruir datos.
+-- Relacion 1:N -> un actor tiene muchas peliculas.
 
-DROP TABLE IF EXISTS peliculas;
-DROP TABLE IF EXISTS actores;
-
-CREATE TABLE actores (
+CREATE TABLE IF NOT EXISTS actores (
   id_actor     INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   nombre       VARCHAR(100) NOT NULL,
   nacionalidad VARCHAR(80),
@@ -13,7 +10,7 @@ CREATE TABLE actores (
   created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE peliculas (
+CREATE TABLE IF NOT EXISTS peliculas (
   id_pelicula  INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   titulo       VARCHAR(150) NOT NULL,
   anio         INT,
@@ -26,4 +23,4 @@ CREATE TABLE peliculas (
     ON UPDATE CASCADE
 );
 
-CREATE INDEX idx_peliculas_actor ON peliculas(id_actor);
+CREATE INDEX IF NOT EXISTS idx_peliculas_actor ON peliculas(id_actor);
