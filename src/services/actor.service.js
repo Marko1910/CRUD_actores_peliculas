@@ -53,5 +53,11 @@ export async function remove(id) {
     "DELETE FROM actores WHERE id_actor = $1",
     [id]
   );
+  if (rowCount > 0) {
+    const { rows } = await pool.query("SELECT COUNT(*)::int AS c FROM actores");
+    if (rows[0].c === 0) {
+      await pool.query("ALTER TABLE actores ALTER COLUMN id_actor RESTART WITH 1");
+    }
+  }
   return rowCount > 0;
 }
