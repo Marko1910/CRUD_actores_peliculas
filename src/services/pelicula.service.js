@@ -28,6 +28,11 @@ export async function findById(id) {
 }
 
 export async function create({ titulo, anio, genero, id_actor }) {
+  const { rows: countRows } = await pool.query("SELECT COUNT(*)::int AS c FROM peliculas");
+  if (countRows[0].c === 0) {
+    await pool.query("ALTER TABLE peliculas ALTER COLUMN id_pelicula RESTART WITH 1");
+  }
+
   const { rows } = await pool.query(
     `INSERT INTO peliculas (titulo, anio, genero, id_actor)
      VALUES ($1, $2, $3, $4)
